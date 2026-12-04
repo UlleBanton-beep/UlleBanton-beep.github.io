@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mi oficina en modo navideño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#07171c;--amber:#ffc46b;--cream:#f6efe2;--muted:#9fb4b6;--gold:#e9c97f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--cream);font:400 16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em;letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 26px;background:radial-gradient(130% 70% at 50% 0%,#11323a 0%,#07171c 62%)}
+#start h1{font-size:clamp(28px,8.5vw,40px)}
+#start p{color:var(--muted);max-width:26em;margin:0 0 6px}
+#start .nota{font-size:13.5px;margin-top:20px;max-width:24em}
+.boton{margin-top:26px;padding:16px 30px;border:0;border-radius:999px;background:var(--amber);color:#0b2026;font:600 17px Inter,sans-serif;cursor:pointer}
+.boton:active{transform:scale(.97)}
+.copo{font-size:40px;margin-bottom:14px;animation:gira 9s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+#error{display:none;margin-top:18px;padding:14px 16px;border-radius:12px;background:rgba(192,69,60,.16);border:1px solid rgba(192,69,60,.5);font-size:14.5px;max-width:28em}
+</style>
+<section id="start">
+  <div class="copo" aria-hidden="true">&#10052;</div>
+  <h1>Mi oficina,<br>pero nevando</h1>
+  <p>Apunta la cámara hacia adentro de la oficina. Lo que veas en pantalla va a traer nieve, el resplandor de una chimenea y luces colgando.</p>
+  <button class="boton" id="encender">Encender la cámara</button>
+  <p class="nota">El navegador te va a pedir permiso. Nada se graba ni se envía a ningún lado: todo pasa dentro de tu teléfono.</p>
+  <div id="error"></div>
+</section>
+
+<style>
+#lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#000}
+#barra{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:none;background:linear-gradient(to top,rgba(4,12,15,.85),rgba(4,12,15,0))}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.chip{padding:9px 14px;border-radius:999px;border:1px solid rgba(246,239,226,.26);background:rgba(7,23,28,.5);color:var(--cream);font:500 13.5px Inter,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.chip[aria-pressed="true"]{background:var(--amber);color:#0b2026;border-color:var(--amber)}
+.fila{display:flex;align-items:center;justify-content:center;gap:22px}
+#disparo{width:72px;height:72px;border-radius:50%;border:4px solid rgba(246,239,226,.9);background:var(--amber);cursor:pointer}
+#disparo:active{transform:scale(.94)}
+.pista{position:fixed;left:0;right:0;top:calc(16px + env(safe-area-inset-top));z-index:3;text-align:center;font-size:13px;color:rgba(246,239,226,.82);text-shadow:0 1px 6px rgba(0,0,0,.7);display:none;padding:0 20px}
+#flash{position:fixed;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
+#flash.on{animation:fl .5s ease}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+</style>
+<canvas id="lienzo"></canvas>
+<p class="pista" id="pista">Arrastra el arbolito para acomodarlo. Con dos dedos lo haces más grande o más chico.</p>
+<div id="barra">
+  <div class="chips">
+    <button class="chip" id="c-nieve" aria-pressed="true">&#10052; Nieve</button>
+    <button class="chip" id="c-fuego" aria-pressed="false">&#128293; Chimenea</button>
+    <button class="chip" id="c-luces" aria-pressed="true">&#10024; Luces</button>
+    <button class="chip" id="c-arbol" aria-pressed="true">&#127876; Arbolito</button>
+    <button class="chip" id="c-escarcha" aria-pressed="false">&#10054; Escarcha</button>
+  </div>
+  <div class="fila"><button id="disparo" aria-label="Tomar foto"></button></div>
+</div>
+<div id="flash"></div>
+
+<style>
+#visor{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;background:rgba(4,12,15,.96);padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+#visor img{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:12px}
+#visor .acciones{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+#visor a,#visor button{padding:13px 22px;border-radius:999px;border:1px solid rgba(246,239,226,.26);background:rgba(7,23,28,.6);color:var(--cream);font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer}
+#visor .ppal{background:var(--amber);color:#0b2026;border-color:var(--amber)}
+</style>
+<section id="visor">
+  <img id="foto" alt="Foto tomada">
+  <div class="acciones">
+    <button id="seguir">Seguir</button>
+    <a id="guardar" class="ppal" download="oficina-navidena.png">Guardar</a>
+    <button id="compartir" class="ppal" style="display:none">Compartir</button>
+  </div>
+</section>
+
+<script>
+(function(){
+  var cv = document.getElementById('lienzo'), ctx = cv.getContext('2d');
+  var video = document.createElement('video');
+  video.playsInline = true; video.muted = true; video.setAttribute('playsinline','');
+  var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var on = {nieve:true, fuego:false, luces:true, arbol:true, escarcha:false};
+  var arbol = {x:.76, y:.9, s:1};   // posicion relativa y escala
+  var copos = [], brasas = [], t = 0;
+
+  function medir(){
+    W = cv.width = Math.round(innerWidth * dpr);
+    H = cv.height = Math.round(innerHeight * dpr);
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+    copos = [];
+    var n = Math.round((innerWidth * innerHeight) / 5200);
+    for (var i = 0; i < n; i++) copos.push(nuevoCopo(true));
+    brasas = [];
+    for (var j = 0; j < 14; j++) brasas.push(nuevaBrasa(true));
+  }
+  function nuevoCopo(ini){
+    var cerca = Math.random() < .2;
+    return {x:Math.random()*W, y: ini ? Math.random()*H : -20*dpr,
+            r:(cerca ? 2.6+Math.random()*3.4 : .8+Math.random()*1.6)*dpr,
+            v:(cerca ? .9+Math.random()*1.1 : .35+Math.random()*.5)*dpr,
+            a:cerca ? .4 : .88, f:Math.random()*6.3, w:.4+Math.random()*.9};
+  }
+  function nuevaBrasa(ini){
+    return {x:Math.random()*W, y: ini ? H - Math.random()*H*.4 : H + 10*dpr,
+            r:(.8+Math.random()*1.4)*dpr, v:(.25+Math.random()*.5)*dpr, f:Math.random()*6.3, vida:1};
+  }
+
+  /* --- dibujo de cada capa --- */
+  function dibujaVideo(){
+    var vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || !vh){ ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H); return; }
+    var e = Math.max(W/vw, H/vh), aw = vw*e, ah = vh*e;
+    ctx.drawImage(video, (W-aw)/2, (H-ah)/2, aw, ah);
+    // enfriamos un poco la imagen para que la nieve se lea
+    ctx.fillStyle = 'rgba(10,40,60,.07)'; ctx.fillRect(0,0,W,H);
+  }
+  function dibujaEscarcha(){
+    var g = ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.78);
+    g.addColorStop(0,'rgba(8,26,34,0)'); g.addColorStop(1,'rgba(8,26,34,.52)');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    var b = Math.min(W,H)*.17;
+    var lados = [[0,0,0,b],[0,H,0,H-b],[0,0,b,0],[W,0,W-b,0]];
+    for (var i = 0; i < 4; i++){
+      var l = lados[i], lg = ctx.createLinearGradient(l[0],l[1],l[2],l[3]);
+      lg.addColorStop(0,'rgba(210,238,248,.15)'); lg.addColorStop(1,'rgba(210,238,248,0)');
+      ctx.fillStyle = lg; ctx.fillRect(0,0,W,H);
+    }
+    for (var k = 0; k < 96; k++){
+      var u = ((k*37)%100)/100, lado = k%4, d = ((k*17)%100)/100, dd = Math.pow(d,2.2)*b;
+      var x = lado<2 ? u*W : (lado===2 ? dd : W-dd);
+      var y = lado===0 ? dd : (lado===1 ? H-dd : u*H);
+      ctx.fillStyle = 'rgba(226,245,253,' + (.11*(1-d)).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(x, y, (1.1+(k%4)*.9)*dpr, 0, 6.3); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function dibujaFuego(){
+    var p = 1 + Math.sin(t*.09)*.07 + Math.sin(t*.23)*.05 + Math.sin(t*.41)*.03;
+    var g = ctx.createRadialGradient(W*.5, H*1.06, 0, W*.5, H*1.06, H*.72*p);
+    g.addColorStop(0,'rgba(255,146,42,'+(.46*p).toFixed(3)+')');
+    g.addColorStop(.45,'rgba(255,110,36,'+(.20*p).toFixed(3)+')');
+    g.addColorStop(1,'rgba(255,90,30,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = g; ctx.fillRect(0, H*.3, W, H*.7);
+    for (var i = 0; i < brasas.length; i++){
+      var b = brasas[i];
+      ctx.fillStyle = 'rgba(255,' + (150 + ((i*37)%80)) + ',80,' + (b.vida*.75).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.3); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function dibujaLuces(){
+    var y0 = H*.055, amp = H*.05;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(12,38,32,.85)'; ctx.lineWidth = 2.2*dpr;
+    ctx.beginPath(); ctx.moveTo(-10, y0);
+    ctx.bezierCurveTo(W*.3, y0+amp, W*.7, y0+amp, W+10, y0);
+    ctx.stroke();
+    var cols = ['#ffc46b','#ff8f6b','#9fe6c4','#ffd27a','#8ec9ff'];
+    for (var i = 0; i <= 11; i++){
+      var u = i/11, iu = 1-u;
+      var x = iu*iu*iu*(-10) + 3*iu*iu*u*(W*.3) + 3*iu*u*u*(W*.7) + u*u*u*(W+10);
+      var y = iu*iu*iu*y0 + 3*iu*iu*u*(y0+amp) + 3*iu*u*u*(y0+amp) + u*u*u*y0;
+      var br = .45 + .55*Math.abs(Math.sin(t*.05 + i*.9));
+      var r = 4.4*dpr;
+      ctx.globalCompositeOperation = 'screen';
+      var g = ctx.createRadialGradient(x, y+r, 0, x, y+r, r*5);
+      g.addColorStop(0, cols[i%5]); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = br*.5; ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y+r, r*5, 0, 6.3); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = .35 + br*.65; ctx.fillStyle = cols[i%5];
+      ctx.beginPath(); ctx.arc(x, y+r, r, 0, 6.3); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+  function dibujaArbol(){
+    var h = H*.34*arbol.s, an = h*.62, x = arbol.x*W, y = arbol.y*H;
+    ctx.save(); ctx.translate(x, y);
+
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    var lp = ctx.createRadialGradient(0, 0, 0, 0, 0, an*1.3);
+    lp.addColorStop(0,'rgba(255,212,145,.24)'); lp.addColorStop(1,'rgba(255,212,145,0)');
+    ctx.fillStyle = lp; ctx.beginPath(); ctx.ellipse(0, 0, an*1.3, h*.17, 0, 0, 6.3); ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = 'rgba(0,0,0,.32)';
+    ctx.beginPath(); ctx.ellipse(0, h*.01, an*.4, h*.035, 0, 0, 6.3); ctx.fill();
+    ctx.fillStyle = '#4a3220'; ctx.fillRect(-h*.032, -h*.1, h*.064, h*.1);
+
+    var capas = [[.10,.52,1],[.33,.78,.78],[.56,1,.52]];
+    for (var c = 2; c >= 0; c--){
+      var cap = capas[c], base = -h*cap[0], ancho = an*cap[1], alto = h*cap[2];
+      var g = ctx.createLinearGradient(-ancho/2, base-alto, ancho/2, base);
+      g.addColorStop(0,'#0b332c'); g.addColorStop(.38,'#1d7057'); g.addColorStop(.72,'#14503f'); g.addColorStop(1,'#09291f');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, base - alto);
+      ctx.quadraticCurveTo(ancho*.2, base - alto*.42, ancho/2, base);
+      var pasos = 4;
+      for (var i = pasos; i >= 1; i--){
+        var x2 = -ancho/2 + ancho*(i/pasos), x1 = -ancho/2 + ancho*((i-1)/pasos);
+        ctx.quadraticCurveTo((x1+x2)/2, base + alto*.075, x1, base);
+      }
+      ctx.quadraticCurveTo(-ancho*.2, base - alto*.42, 0, base - alto);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.34)'; ctx.lineWidth = 1.3*dpr; ctx.stroke();
+    }
+
+    var cols = ['#ffd27a','#ff8f6b','#9fe6c4','#8ec9ff'];
+    for (var k = 0; k < 16; k++){
+      var u = (k*0.0617 + .08) % 1;
+      var by = -h*(.12 + u*.72), spread = an*.5*(1 - (0.12 + u*.72)*.92);
+      var bx = ((k*53)%100/100 - .5) * spread * 1.7;
+      var br = .4 + .6*Math.abs(Math.sin(t*.06 + k*1.3));
+      ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = br*.22;
+      ctx.fillStyle = cols[k%4];
+      ctx.beginPath(); ctx.arc(bx, by, h*.032, 0, 6.3); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .45 + br*.55;
+      ctx.beginPath(); ctx.arc(bx, by, h*.018, 0, 6.3); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    var er = h*.062, ey = -h*.96, tw = (.55 + .45*Math.abs(Math.sin(t*.055)));
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    var sg = ctx.createRadialGradient(0, ey, 0, 0, ey, er*4.5);
+    sg.addColorStop(0, 'rgba(255,221,145,' + (tw*.55).toFixed(3) + ')');
+    sg.addColorStop(1, 'rgba(255,221,145,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, ey, er*4.5, 0, 6.3); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#ffdd91'; ctx.beginPath();
+    for (var j = 0; j < 10; j++){
+      var ang = -Math.PI/2 + j*Math.PI/5, rr = j%2 ? er*.4 : er;
+      ctx[j ? 'lineTo' : 'moveTo'](Math.cos(ang)*rr, ey + Math.sin(ang)*rr);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function dibujaNieve(){
+    ctx.save();
+    for (var i = 0; i < copos.length; i++){
+      var c = copos[i];
+      ctx.globalAlpha = c.a; ctx.fillStyle = '#eef8fb';
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 6.3); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function mueve(){
+    t++;
+    for (var i = 0; i < copos.length; i++){
+      var c = copos[i]; c.y += c.v; c.f += .02; c.x += Math.sin(c.f)*c.w*dpr*.5;
+      if (c.y > H + 20*dpr) copos[i] = nuevoCopo(false);
+    }
+    for (var j = 0; j < brasas.length; j++){
+      var b = brasas[j]; b.y -= b.v; b.f += .04; b.x += Math.sin(b.f)*.6*dpr;
+      b.vida = Math.max(0, b.y / H);
+      if (b.y < H*.42) brasas[j] = nuevaBrasa(false);
+    }
+  }
+  function cuadro(){
+    dibujaVideo();
+    if (on.escarcha) dibujaEscarcha();
+    if (on.fuego) dibujaFuego();
+    if (on.arbol) dibujaArbol();
+    if (on.luces) dibujaLuces();
+    if (on.nieve) dibujaNieve();
+    if (!reduce) mueve();
+    requestAnimationFrame(cuadro);
+  }
+
+  /* --- arrastrar y escalar el arbolito --- */
+  var punteros = {}, base = null;
+  function dist(a, b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+  cv.addEventListener('pointerdown', function(e){
+    cv.setPointerCapture(e.pointerId);
+    punteros[e.pointerId] = {x:e.clientX, y:e.clientY};
+    var k = Object.keys(punteros);
+    if (k.length === 2) base = {d:dist(punteros[k[0]], punteros[k[1]]), s:arbol.s};
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!punteros[e.pointerId]) return;
+    var k = Object.keys(punteros);
+    if (k.length === 1 && on.arbol){
+      var p = punteros[e.pointerId];
+      arbol.x = Math.min(.96, Math.max(.04, arbol.x + (e.clientX - p.x)/innerWidth));
+      arbol.y = Math.min(1.02, Math.max(.18, arbol.y + (e.clientY - p.y)/innerHeight));
+    }
+    punteros[e.pointerId] = {x:e.clientX, y:e.clientY};
+    if (k.length === 2 && base){
+      var d = dist(punteros[k[0]], punteros[k[1]]);
+      arbol.s = Math.min(2.6, Math.max(.35, base.s * (d / base.d)));
+    }
+  });
+  function suelta(e){ delete punteros[e.pointerId]; if (Object.keys(punteros).length < 2) base = null; }
+  cv.addEventListener('pointerup', suelta);
+  cv.addEventListener('pointercancel', suelta);
+
+  /* --- interruptores --- */
+  [['c-nieve','nieve'],['c-fuego','fuego'],['c-luces','luces'],['c-arbol','arbol'],['c-escarcha','escarcha']].forEach(function(par){
+    var b = document.getElementById(par[0]);
+    b.addEventListener('click', function(){
+      on[par[1]] = !on[par[1]];
+      b.setAttribute('aria-pressed', on[par[1]] ? 'true' : 'false');
+    });
+  });
+
+  /* --- foto --- */
+  var visor = document.getElementById('visor'), foto = document.getElementById('foto');
+  var guardar = document.getElementById('guardar'), compartir = document.getElementById('compartir');
+  var ultimoBlob = null;
+  document.getElementById('disparo').addEventListener('click', function(){
+    var f = document.getElementById('flash');
+    f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+    cv.toBlob(function(blob){
+      if (!blob) return;
+      ultimoBlob = blob;
+      var url = URL.createObjectURL(blob);
+      foto.src = url; guardar.href = url;
+      visor.style.display = 'flex';
+      var archivo = new File([blob], 'oficina-navidena.png', {type:'image/png'});
+      compartir.style.display = (navigator.canShare && navigator.canShare({files:[archivo]})) ? '' : 'none';
+    }, 'image/png');
+  });
+  document.getElementById('seguir').addEventListener('click', function(){ visor.style.display = 'none'; });
+  compartir.addEventListener('click', function(){
+    if (!ultimoBlob) return;
+    var archivo = new File([ultimoBlob], 'oficina-navidena.png', {type:'image/png'});
+    navigator.share({files:[archivo], title:'Mi oficina en modo navideño'}).catch(function(){});
+  });
+
+  /* --- encender la camara --- */
+  var start = document.getElementById('start'), err = document.getElementById('error');
+  document.getElementById('encender').addEventListener('click', function(){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      err.style.display = 'block';
+      err.textContent = 'Este navegador no deja usar la cámara. Prueba abriendo la página en Chrome o Safari.';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}, audio:false})
+      .then(arranca)
+      .catch(function(){
+        return navigator.mediaDevices.getUserMedia({video:true, audio:false}).then(arranca);
+      })
+      .catch(function(e){
+        err.style.display = 'block';
+        err.textContent = 'No se pudo abrir la cámara (' + (e && e.name ? e.name : 'error') + '). Si lo abriste desde WhatsApp o Facebook, ciérralo y pega la liga en Chrome o Safari; ahí sí funciona. Revisa también que no le hayas dicho que no al permiso.';
+      });
+  });
+  function arranca(stream){
+    video.srcObject = stream;
+    return video.play().then(function(){
+      start.style.display = 'none';
+      document.getElementById('barra').style.display = 'block';
+      var pista = document.getElementById('pista');
+      pista.style.display = 'block';
+      setTimeout(function(){ pista.style.display = 'none'; }, 7000);
+      medir();
+      cuadro();
+    });
+  }
+  addEventListener('resize', function(){ if (video.srcObject) medir(); });
+  addEventListener('orientationchange', function(){ setTimeout(function(){ if (video.srcObject) medir(); }, 350); });
+})();
+</script>
+</body>
+</html>
