@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aquí dentro está nevando</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#07171c;--pine:#123c35;--amber:#ffc46b;--amber2:#ffa62e;--red:#c0453c;--cream:#f6efe2;--muted:#9fb4b6;--gold:#e9c97f}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:radial-gradient(130% 70% at 50% 0%,#11323a 0%,var(--night) 62%);color:var(--cream);font:400 17px/1.62 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .45em;letter-spacing:-.01em}
+p{margin:0 0 1em}
+main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:0 20px 64px}
+.sec{padding:42px 0;border-top:1px solid rgba(246,239,226,.11)}
+.eyebrow{font:500 11px/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
+.muted{color:var(--muted)}
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<style>
+.sound{position:fixed;top:12px;right:12px;z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid rgba(246,239,226,.2);background:rgba(7,23,28,.6);color:var(--cream);font-size:15px;cursor:pointer;backdrop-filter:blur(6px)}
+.sound:hover{border-color:var(--gold)}
+</style>
+<button class="sound" id="sound" aria-label="Silenciar sonidos" title="Sonido">&#9834;</button>
+
+<style>
+.hero{max-width:540px;margin:0 auto;padding:34px 20px 8px;text-align:center}
+.scene{width:100%;height:auto;display:block;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px -24px rgba(0,0,0,.85)}
+.hero h1{font-size:clamp(32px,9.5vw,46px);margin-top:26px}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.lede{font-size:17.5px;color:var(--muted);max-width:30em;margin:0 auto}
+.tw{animation:tw 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes tw{0%,100%{opacity:1}45%{opacity:.18}}
+.flake{animation:fall var(--t,9s) linear infinite;animation-delay:var(--d,0s)}
+@keyframes fall{0%{transform:translateY(-14px);opacity:0}10%{opacity:.9}100%{transform:translateY(160px);opacity:0}}
+.sway{animation:sway 6s ease-in-out infinite;transform-origin:200px 86px}
+@keyframes sway{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}}
+</style>
+<header class="hero">
+  <svg class="scene" viewBox="0 0 400 300" role="img" aria-label="Oficina de tres paredes y un cristal, decorada de Navidad y nevando por dentro">
+    <defs>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15434a"/><stop offset="1" stop-color="#0c2b31"/></linearGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a2429"/><stop offset="1" stop-color="#061b20"/></linearGradient>
+      <radialGradient id="lampglow"><stop offset="0" stop-color="#ffc46b" stop-opacity=".55"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/></radialGradient>
+      <radialGradient id="treeglow"><stop offset="0" stop-color="#ffd890" stop-opacity=".30"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/></radialGradient>
+      <clipPath id="room"><rect x="0" y="0" width="400" height="300"/></clipPath>
+    </defs>
+
+    <g clip-path="url(#room)">
+      <rect width="400" height="300" fill="#071a1f"/>
+      <!-- caja de la oficina en perspectiva: tres paredes -->
+      <polygon points="0,0 400,0 322,52 78,52" fill="#0b2a30"/>
+      <polygon points="0,0 78,52 78,228 0,300" fill="#10353b"/>
+      <polygon points="400,0 322,52 322,228 400,300" fill="#0e3037"/>
+      <rect x="78" y="52" width="244" height="176" fill="url(#wall)"/>
+      <polygon points="0,300 400,300 322,228 78,228" fill="url(#floor)"/>
+
+      <!-- resplandores -->
+      <circle cx="132" cy="170" r="78" fill="url(#treeglow)"/>
+      <circle cx="286" cy="176" r="52" fill="url(#lampglow)"/>
+
+      <!-- guirnalda de luces en la pared del fondo -->
+      <path d="M82 66 Q140 92 200 70 Q262 92 318 64" fill="none" stroke="#0a2b26" stroke-width="2"/>
+      <g>
+        <circle class="tw" style="--d:.0s" cx="104" cy="79" r="2.6" fill="#ffc46b"/>
+        <circle class="tw" style="--d:.5s" cx="128" cy="86" r="2.6" fill="#ff8f6b"/>
+        <circle class="tw" style="--d:1.1s" cx="152" cy="88" r="2.6" fill="#9fe6c4"/>
+        <circle class="tw" style="--d:.3s" cx="176" cy="83" r="2.6" fill="#ffc46b"/>
+        <circle class="tw" style="--d:1.6s" cx="224" cy="83" r="2.6" fill="#ff8f6b"/>
+        <circle class="tw" style="--d:.8s" cx="248" cy="88" r="2.6" fill="#9fe6c4"/>
+        <circle class="tw" style="--d:1.9s" cx="272" cy="86" r="2.6" fill="#ffc46b"/>
+        <circle class="tw" style="--d:.6s" cx="296" cy="77" r="2.6" fill="#ff8f6b"/>
+      </g>
+
+      <!-- arbolito -->
+      <g>
+        <rect x="128" y="206" width="9" height="12" fill="#5a3a24"/>
+        <polygon points="132,120 160,172 104,172" fill="#1a5445"/>
+        <polygon points="132,146 168,198 96,198" fill="#17483c"/>
+        <polygon points="132,170 176,214 88,214" fill="#133d33"/>
+        <circle class="tw" style="--d:.2s" cx="132" cy="134" r="2.4" fill="#ffd27a"/>
+        <circle class="tw" style="--d:1.3s" cx="120" cy="160" r="2.4" fill="#ff8f6b"/>
+        <circle class="tw" style="--d:.7s" cx="146" cy="162" r="2.4" fill="#9fe6c4"/>
+        <circle class="tw" style="--d:1.8s" cx="110" cy="188" r="2.4" fill="#ffd27a"/>
+        <circle class="tw" style="--d:.45s" cx="134" cy="186" r="2.4" fill="#ff8f6b"/>
+        <circle class="tw" style="--d:1.1s" cx="156" cy="190" r="2.4" fill="#ffd27a"/>
+        <circle class="tw" style="--d:1.5s" cx="100" cy="206" r="2.4" fill="#9fe6c4"/>
+        <circle class="tw" style="--d:.9s" cx="124" cy="208" r="2.4" fill="#ffd27a"/>
+        <circle class="tw" style="--d:.1s" cx="150" cy="208" r="2.4" fill="#ff8f6b"/>
+        <circle class="tw" style="--d:2.1s" cx="166" cy="208" r="2.4" fill="#ffd27a"/>
+        <polygon points="132,108 135.5,116 144,116 137,121 139.5,129 132,124 124.5,129 127,121 120,116 128.5,116" fill="#ffd27a" class="tw" style="--d:.9s"/>
+        <rect x="112" y="218" width="18" height="12" rx="2" fill="#c0453c"/><rect x="120" y="218" width="2.4" height="12" fill="#e9c97f"/>
+        <rect x="136" y="221" width="14" height="9" rx="2" fill="#1f6b58"/><rect x="142" y="221" width="2.4" height="9" fill="#e9c97f"/>
+      </g>
+
+      <!-- escritorio, lampara y monitor -->
+      <g>
+        <rect x="246" y="178" width="78" height="5" rx="2" fill="#4a3526"/>
+        <rect x="252" y="183" width="4" height="34" fill="#3c2a1e"/>
+        <rect x="314" y="183" width="4" height="34" fill="#3c2a1e"/>
+        <rect x="268" y="156" width="36" height="22" rx="2" fill="#0d2f34" stroke="#2a5a60"/>
+        <rect x="271" y="159" width="30" height="16" fill="#1d6a66" opacity=".7"/>
+        <rect x="283" y="178" width="6" height="4" fill="#2a5a60"/>
+        <path d="M252 178 L252 164 L246 160" stroke="#8a6a4a" stroke-width="2.4" fill="none"/>
+        <circle cx="245" cy="159" r="5" fill="#ffc46b" class="tw" style="--d:1.4s"/>
+      </g>
+
+      <!-- nieve dentro de la oficina -->
+      <g id="insnow"></g>
+
+      <!-- cristal del frente: marco, canceles y puerta -->
+      <g>
+        <rect width="400" height="300" fill="#bfe8f0" opacity=".045"/>
+        <polygon points="40,300 160,0 196,0 76,300" fill="#ffffff" opacity=".035"/>
+        <polygon points="214,300 300,0 318,0 232,300" fill="#ffffff" opacity=".025"/>
+        <rect x="0" y="0" width="400" height="300" fill="none" stroke="#9fb4b6" stroke-opacity=".35" stroke-width="6"/>
+        <rect x="126" y="0" width="5" height="300" fill="#9fb4b6" fill-opacity=".30"/>
+        <rect x="269" y="0" width="5" height="300" fill="#9fb4b6" fill-opacity=".30"/>
+        <rect x="131" y="0" width="138" height="300" fill="none" stroke="#9fb4b6" stroke-opacity=".22" stroke-width="2"/>
+        <rect x="252" y="150" width="4" height="26" rx="2" fill="#cfdfe0" fill-opacity=".7"/>
+        <g class="sway">
+          <circle cx="200" cy="86" r="23" fill="none" stroke="#15503f" stroke-width="9"/>
+          <circle cx="200" cy="86" r="23" fill="none" stroke="#1d6b50" stroke-width="4" stroke-dasharray="5 9"/>
+          <circle class="tw" style="--d:.4s" cx="183" cy="76" r="2.4" fill="#ffd27a"/>
+          <circle class="tw" style="--d:1.2s" cx="216" cy="79" r="2.4" fill="#ffd27a"/>
+          <circle class="tw" style="--d:.8s" cx="209" cy="104" r="2.4" fill="#ffd27a"/>
+          <path d="M194 108 q6 9 12 0 q-6 7 -12 0" fill="#c0453c"/>
+          <rect x="196" y="106" width="8" height="5" rx="2" fill="#c0453c"/>
+        </g>
+      </g>
+    </g>
+  </svg>
+
+  <h1>Aquí dentro<br><em>está nevando</em></h1>
+  <p class="lede">Del otro lado del cristal la oficina se ve normal. Ya estando adentro, no tanto. Bienvenido: hay árbol, hay luces, hay piñata y hay aguinaldo.</p>
+</header>
+
+<main>
+
+<style>
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 6px}
+.cell{background:rgba(18,60,53,.4);border:1px solid rgba(233,201,127,.22);border-radius:12px;padding:14px 4px;text-align:center}
+.cell b{display:block;font-family:Fraunces,Georgia,serif;font-size:clamp(24px,7vw,32px);font-weight:600;color:var(--amber);font-variant-numeric:tabular-nums}
+.cell span{font:500 10px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+</style>
+<section class="sec">
+  <p class="eyebrow">Falta para la Nochebuena</p>
+  <div class="count" id="count" aria-live="off">
+    <div class="cell"><b id="cd">--</b><span>días</span></div>
+    <div class="cell"><b id="ch">--</b><span>horas</span></div>
+    <div class="cell"><b id="cm">--</b><span>min</span></div>
+    <div class="cell"><b id="cs">--</b><span>seg</span></div>
+  </div>
+  <p class="muted" style="font-size:15px">Tiempo suficiente para cerrar pendientes. Casi.</p>
+</section>
+
+<style>
+.gift{display:block;width:100%;background:none;border:0;padding:8px 0 0;cursor:pointer}
+.gift svg{display:block;margin:0 auto;width:132px;height:132px}
+.gift:hover .lid{transform:translateY(-4px) rotate(-3deg)}
+.lid{transition:transform .25s ease;transform-origin:center}
+.gift.open .lid{transform:translateY(-26px) rotate(-11deg)}
+.wish:empty{display:none}
+.wish{margin-top:10px;padding:20px 22px;border-radius:14px;background:rgba(18,60,53,.4);border:1px solid rgba(233,201,127,.22);font-family:Fraunces,Georgia,serif;font-size:21px;line-height:1.32;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease}
+.wish.on{opacity:1;transform:none}
+.hint{text-align:center;font:500 12px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:14px 0 0}
+</style>
+<section class="sec">
+  <p class="eyebrow">Tu aguinaldo</p>
+  <h2>Toca el regalo</h2>
+  <p class="muted">No reparte dinero. Reparte deseos, que rinden más.</p>
+  <button class="gift" id="gift" aria-label="Abrir un deseo">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <ellipse cx="60" cy="108" rx="40" ry="6" fill="#000" opacity=".3"/>
+      <rect x="22" y="52" width="76" height="52" rx="5" fill="#c0453c"/>
+      <rect x="53" y="52" width="14" height="52" fill="#e9c97f"/>
+      <g class="lid">
+        <rect x="16" y="38" width="88" height="17" rx="4" fill="#d6554b"/>
+        <rect x="53" y="38" width="14" height="17" fill="#e9c97f"/>
+        <path d="M60 38 C44 34 40 18 52 18 C60 18 60 30 60 38 C60 30 60 18 68 18 C80 18 76 34 60 38 Z" fill="#e9c97f"/>
+      </g>
+    </svg>
+  </button>
+  <div class="wish" id="wish"></div>
+  <p class="hint" id="again">ábrelo</p>
+</section>
+
+<style>
+.pinata{display:block;width:100%;background:none;border:0;padding:6px 0 0;cursor:pointer}
+.pinata svg{display:block;margin:0 auto;width:170px;height:170px}
+.hang{transform-origin:85px 8px;animation:hang 5s ease-in-out infinite}
+@keyframes hang{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.pinata.hit .hang{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-13deg)}50%{transform:rotate(11deg)}80%{transform:rotate(-6deg)}}
+.pinata.broken .hang{animation:none;opacity:.25;transform:rotate(16deg)}
+.candy{position:absolute;top:0;font-size:22px;animation:drop 2.2s ease-in forwards;animation-delay:var(--d,0s)}
+@keyframes drop{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(240px) rotate(300deg);opacity:0}}
+.pwrap{position:relative;overflow:hidden}
+.taps{display:flex;gap:7px;justify-content:center;margin-top:12px}
+.tap{width:9px;height:9px;border-radius:50%;background:rgba(246,239,226,.18)}
+.tap.on{background:var(--amber)}
+</style>
+<section class="sec">
+  <p class="eyebrow">La piñata</p>
+  <h2>Tres golpes, como manda la tradición</h2>
+  <p class="muted">Sin vendarte los ojos y sin que nadie mueva la cuerda. Aquí no hacemos trampa.</p>
+  <div class="pwrap">
+    <button class="pinata" id="pinata" aria-label="Golpear la piñata">
+      <svg viewBox="0 0 170 170" aria-hidden="true">
+        <line x1="85" y1="0" x2="85" y2="30" stroke="#8a6a4a" stroke-width="2"/>
+        <g class="hang">
+          <line x1="85" y1="8" x2="85" y2="34" stroke="#8a6a4a" stroke-width="2"/>
+          <polygon points="85,34 101,58 69,58" fill="#e9c97f"/>
+          <circle cx="85" cy="86" r="30" fill="#c0453c"/>
+          <circle cx="85" cy="86" r="30" fill="none" stroke="#e9c97f" stroke-width="3" stroke-dasharray="4 7"/>
+          <polygon points="85,46 93,56 77,56" fill="#1f6b58"/>
+          <polygon points="85,126 93,116 77,116" fill="#1f6b58"/>
+          <polygon points="45,86 57,78 57,94" fill="#f0a33b"/>
+          <polygon points="125,86 113,78 113,94" fill="#f0a33b"/>
+          <polygon points="60,60 70,66 64,74" fill="#3f8fb0"/>
+          <polygon points="110,60 100,66 106,74" fill="#3f8fb0"/>
+          <polygon points="60,112 70,106 64,98" fill="#3f8fb0"/>
+          <polygon points="110,112 100,106 106,98" fill="#3f8fb0"/>
+        </g>
+      </svg>
+    </button>
+    <div class="taps" id="taps"><i class="tap"></i><i class="tap"></i><i class="tap"></i></div>
+    <div class="wish" id="pmsg" style="margin-top:16px"></div>
+  </div>
+</section>
+
+<style>
+footer{text-align:center;padding:4px 0 0;color:var(--muted);font-size:13.5px}
+</style>
+<section class="sec">
+  <footer>Hecho con luces, café y un poco de nieve imaginaria. Diciembre 2026.</footer>
+</section>
+
+</main>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* nieve de fondo en toda la pagina */
+  var cv = document.getElementById('snow'), ctx = cv.getContext('2d'), fl = [], w = 0, h = 0;
+  function size(){ w = cv.width = innerWidth; h = cv.height = innerHeight; }
+  size(); addEventListener('resize', size);
+  for (var i = 0; i < 52; i++) fl.push({x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:Math.random()*1.35+.45, s:Math.random()*.42+.14, d:Math.random()*Math.PI*2});
+  function snow(){
+    ctx.clearRect(0,0,w,h); ctx.fillStyle = 'rgba(235,247,250,.5)';
+    for (var i=0;i<fl.length;i++){ var f=fl[i]; f.y+=f.s; f.d+=.008; f.x+=Math.sin(f.d)*.32;
+      if (f.y>h+4){ f.y=-4; f.x=Math.random()*w; }
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.3); ctx.fill(); }
+    requestAnimationFrame(snow);
+  }
+  if (!reduce) snow(); else ctx.clearRect(0,0,w,h);
+
+  /* nieve dentro de la oficina (capa svg detras del cristal) */
+  var g = document.getElementById('insnow'), ns = 'http://www.w3.org/2000/svg', s = '';
+  for (var k = 0; k < 42; k++){
+    var cx = (Math.round(80 + Math.random()*238)), r = (Math.random()*1.2+.6).toFixed(1);
+    s += '<circle class="flake" style="--t:'+(6+Math.random()*7).toFixed(1)+'s;--d:-'+(Math.random()*9).toFixed(1)+'s" cx="'+cx+'" cy="'+(56+Math.random()*30).toFixed(0)+'" r="'+r+'" fill="#eef8fb" opacity=".85"/>';
+  }
+  g.innerHTML = s;
+
+  /* sonido suave, solo al tocar */
+  var on = true, ac = null, btn = document.getElementById('sound');
+  btn.addEventListener('click', function(){ on = !on; btn.textContent = on ? '♪' : '✕'; btn.setAttribute('aria-label', on ? 'Silenciar sonidos' : 'Activar sonidos'); });
+  function bell(f, dur){
+    if (!on) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      var o = ac.createOscillator(), gn = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      gn.gain.setValueAtTime(0, ac.currentTime);
+      gn.gain.linearRampToValueAtTime(.16, ac.currentTime + .01);
+      gn.gain.exponentialRampToValueAtTime(.0008, ac.currentTime + dur);
+      o.connect(gn); gn.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+    } catch(e){}
+  }
+
+  /* cuenta regresiva a la Nochebuena */
+  var target = new Date('2026-12-24T20:00:00-06:00').getTime();
+  var cd = document.getElementById('cd'), ch = document.getElementById('ch'), cm = document.getElementById('cm'), cs = document.getElementById('cs');
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function tick(){
+    var t = target - Date.now();
+    if (t < 0){ document.getElementById('count').innerHTML = '<div class="cell" style="grid-column:1/-1"><b>¡Feliz Navidad!</b><span>ya es Nochebuena</span></div>'; return; }
+    var d = Math.floor(t/86400000);
+    cd.textContent = d; ch.textContent = pad(Math.floor(t/3600000)%24);
+    cm.textContent = pad(Math.floor(t/60000)%60); cs.textContent = pad(Math.floor(t/1000)%60);
+    setTimeout(tick, 1000);
+  }
+  tick();
+
+  /* aguinaldo de buenos deseos */
+  var wishes = [
+    'Que el ponche te alcance siempre caliente.',
+    'Que los semáforos te amen y el tráfico te respete.',
+    'Que en 2027 tus trámites salgan en una sola vuelta.',
+    'Que nunca te falte quien te guarde un pedazo de romeritos.',
+    'Que tu bandeja de entrada conozca la paz.',
+    'Que el aguinaldo te rinda hasta el 6 de enero.',
+    'Que te toque la pierna del pavo y el muñequito le toque a alguien más.',
+    'Que las luces de tu casa prendan todas a la primera.',
+    'Que diciembre te deje más abrazos que pendientes.',
+    'Que cada kilómetro del 2027 te lleve a buen destino.',
+    'Que tu café amanezca cargado y tu ánimo también.',
+    'Que las posadas te queden cerca y los lunes bien lejos.',
+    'Que el año nuevo te encuentre con la puerta abierta.',
+    'Que nunca te falte un buen compañero de oficina.'
+  ];
+  var pool = [], gift = document.getElementById('gift'), wish = document.getElementById('wish'), again = document.getElementById('again');
+  function pick(){
+    if (!pool.length) pool = wishes.slice();
+    return pool.splice(Math.floor(Math.random()*pool.length), 1)[0];
+  }
+  gift.addEventListener('click', function(){
+    gift.classList.add('open'); wish.classList.remove('on'); bell(880, 1.1);
+    setTimeout(function(){ wish.textContent = pick(); wish.classList.add('on'); again.textContent = 'otro'; }, 180);
+    setTimeout(function(){ gift.classList.remove('open'); }, 900);
+  });
+
+  /* pinata */
+  var hits = 0, pin = document.getElementById('pinata'), taps = document.getElementById('taps').children, pmsg = document.getElementById('pmsg');
+  pin.addEventListener('click', function(){
+    if (hits >= 3) return;
+    hits++; taps[hits-1].classList.add('on');
+    bell(260 + hits*110, .35);
+    pin.classList.remove('hit'); void pin.offsetWidth; pin.classList.add('hit');
+    if (hits === 3){
+      setTimeout(function(){
+        pin.classList.add('broken');
+        var wrap = pin.parentNode, emo = ['🍬','🍭','🥜','🍊','🍫','🍬','⭐','🍭'];
+        for (var i = 0; i < 16; i++){
+          var c = document.createElement('span');
+          c.className = 'candy'; c.textContent = emo[i % emo.length];
+          c.style.left = (8 + Math.random()*82) + '%';
+          c.style.setProperty('--d', (Math.random()*.9).toFixed(2) + 's');
+          wrap.appendChild(c);
+          setTimeout((function(el){ return function(){ el.remove(); }; })(c), 3600);
+        }
+        bell(1320, 1.4);
+        pmsg.textContent = '¡Le atinaste! Los dulces son imaginarios, pero el gusto de que pasaras no.';
+        pmsg.classList.add('on');
+      }, 420);
+    }
+  });
+})();
+</script>
+</body>
+</html>
